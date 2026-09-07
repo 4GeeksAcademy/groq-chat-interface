@@ -13,25 +13,10 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <main class="app">
-      <header class="hero">
-        <h1>Groq Chat</h1>
-        <p>Interfaz simple para conversar con un modelo de Groq.</p>
-      </header>
+    <div id="root"></div>
 
-      <section id="messages" class="messages" aria-live="polite"></section>
-
-      <form id="chat-form" class="composer">
-        <textarea
-          id="message-input"
-          placeholder="Escribe tu mensaje..."
-          rows="3"
-          required
-        ></textarea>
-        <button id="send-btn" type="submit">Enviar</button>
-      </form>
-    </main>
-
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

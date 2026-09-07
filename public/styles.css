@@ -50,6 +50,44 @@ body {
   opacity: 0.8;
 }
 
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.metric {
+  min-width: 70px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.5);
+  text-align: right;
+}
+
+.metric span,
+.metric strong {
+  display: block;
+}
+
+.metric span {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.68rem;
+  opacity: 0.68;
+}
+
+.metric strong {
+  font-size: 0.9rem;
+}
+
 .messages {
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -144,6 +182,15 @@ button:disabled {
 
   .composer {
     grid-template-columns: 1fr;
+  }
+
+  .hero {
+    display: block;
+  }
+
+  .metrics {
+    justify-content: flex-start;
+    margin-top: 12px;
   }
 
   button {

@@ -1,10 +1,13 @@
 # groq-chat-interface
 
-Interfaz simple de chat para Groq con backend en Node.js + Express.
+Interfaz de chat en React para Groq con backend en Node.js + Express.
+
+La interfaz conserva y envía el historial completo de la conversación. Después de cada respuesta muestra los tokens de entrada, salida y totales, además de la latencia y la velocidad de generación en tokens por segundo.
 
 ## Requisitos
 
 - Node.js 18 o superior
+- Conexión a internet para cargar React desde `unpkg.com`
 
 ## Configuracion
 
@@ -39,6 +42,8 @@ npm start
 Luego abre en el navegador:
 
 http://localhost:3000
+
+El endpoint `POST /api/chat` recibe un objeto con `messages`, un array de mensajes `{ role, content }`, y devuelve la respuesta junto con `usage` y `performance`.
 
 ## Seguridad
 

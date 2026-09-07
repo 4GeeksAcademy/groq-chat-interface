@@ -30,7 +30,8 @@ const parseJsonSafe = (raw) => {
   }
 };
 
-const requestCompletion = async (apiKey, activeModel, userMessage) => {
+const requestCompletion = async (apiKey, activeModel, messages) => {
+  const startedAt = performance.now();
   const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -44,10 +45,7 @@ const requestCompletion = async (apiKey, activeModel, userMessage) => {
           role: 'system',
           content: 'Eres un asistente util y claro.'
         },
-        {
-          role: 'user',
-          content: userMessage
-        }
+        ...messages
       ],
       temperature: 0.7
     })
@@ -55,8 +53,9 @@ const requestCompletion = async (apiKey, activeModel, userMessage) => {
 
   const raw = await response.text();
   const data = parseJsonSafe(raw);
+  const latencyMs = Math.round(performance.now() - startedAt);
 
-  return { response, data };
+  return { response, data, latencyMs };
 };
 
 const fetchAccountModels = async (apiKey) => {
@@ -92,9 +91,17 @@ app.post('/api/chat', async (req, res) => {
     return res.status(500).json({ error: 'GROQ_API_KEY no configurada en .env' });
   }
 
-  const userMessage = req.body?.message;
-  if (!userMessage || typeof userMessage !== 'string') {
-    return res.status(400).json({ error: 'El campo message es requerido' });
+  const messages = req.body?.messages;
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return res.status(400).json({ error: 'El campo messages debe contener el historial del chat' });
+  }
+
+  const validMessages = messages.filter(
+    (item) => item && ['user', 'assistant'].includes(item.role) && typeof item.content === 'string' && item.content.trim()
+  );
+
+  if (validMessages.length === 0 || validMessages[validMessages.length - 1].role !== 'user') {
+    return res.status(400).json({ error: 'El historial debe terminar con un mensaje del usuario' });
   }
 
   const modelsToTry = [model, ...fallbackModels.filter((item) => item !== model)];
@@ -107,7 +114,7 @@ app.post('/api/chat', async (req, res) => {
       }
 
       triedModels.add(activeModel);
-      const { response, data } = await requestCompletion(apiKey, activeModel, userMessage);
+      const { response, data, latencyMs } = await requestCompletion(apiKey, activeModel, validMessages);
 
       if (response.ok) {
         const assistantMessage = data?.choices?.[0]?.message?.content?.trim();
@@ -119,9 +126,24 @@ app.post('/api/chat', async (req, res) => {
           };
         }
 
+        const usage = data?.usage || {};
+        const completionTokens = Number(usage.completion_tokens) || 0;
+
         return {
           handled: true,
-          response: res.json({ reply: assistantMessage, model: activeModel })
+          response: res.json({
+            reply: assistantMessage,
+            model: activeModel,
+            usage: {
+              promptTokens: Number(usage.prompt_tokens) || 0,
+              completionTokens,
+              totalTokens: Number(usage.total_tokens) || 0
+            },
+            performance: {
+              latencyMs,
+              tokensPerSecond: latencyMs > 0 ? Math.round((completionTokens * 1000) / latencyMs) : 0
+            }
+          })
         };
       }
 
